@@ -1,0 +1,59 @@
+{
+  "manifest_version": 2,
+  "name": "Direct Image Download",
+  "version": "1.0.2",
+  "description": "Download the image under the cursor with one click or a keyboard shortcut, even when the page hides it under other layers.",
+  "permissions": [
+    "menus",
+    "downloads",
+    "storage",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "browser_action": {
+    "default_icon": "icon.svg",
+    "default_title": "Direct Image Download",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "download-hovered-image": {
+      "suggested_key": {
+        "default": "Alt+X",
+        "mac": "MacCtrl+X"
+      },
+      "description": "Download the image under the cursor"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{0e510dae-41dd-4d05-b931-f884bcfbecd8}",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  }
+}
