@@ -16,7 +16,7 @@
 
   /* Banner: green when on, red when off */
   .banner {
-    display: flex; align-items: center; gap: 12px; padding: 16px;
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px;
     background: linear-gradient(135deg, light-dark(#dcfce7, #14532d), light-dark(#bbf7d0, #166534));
     color: light-dark(#14532d, #dcfce7);
     border-bottom: 3px solid light-dark(#16a34a, #22c55e); cursor: pointer;
@@ -27,10 +27,10 @@
     color: light-dark(#7f1d1d, #fee2e2);
     border-color: light-dark(#dc2626, #ef4444);
   }
-  .banner img { width: 44px; height: 44px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.15)); }
+  .banner img { width: 32px; height: 32px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.15)); }
   .banner .text { flex: 1; line-height: 1.2; }
-  .banner .name { font-size: 11px; font-weight: 600; opacity: .75; }
-  .banner .big { font-size: 20px; font-weight: 800; }
+  .banner .name { font-size: 10px; font-weight: 600; opacity: .75; }
+  .banner .big { font-size: 16px; font-weight: 800; }
 
   .banner input { position: absolute; opacity: 0; pointer-events: none; }
   .switch {
@@ -47,11 +47,11 @@
   .banner input:checked + .switch::before { transform: translateX(20px); }
   .banner input:focus-visible + .switch { outline: 2px solid #2563eb; outline-offset: 2px; }
 
-  main { padding: 12px 16px 14px; }
+  main { padding: 12px 16px 12px; }
 
   /* Option tiles */
   .tile {
-    display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; margin-bottom: 8px;
     border: 1.5px solid light-dark(#e2e8f0, #334155); border-radius: 10px; cursor: pointer;
     transition: border-color .15s, background .15s;
   }
@@ -68,7 +68,7 @@
     background: light-dark(#dbeafe, #1e3a8a); border-radius: 4px; padding: 1px 5px;
   }
 
-  details { margin-top: 4px; border-top: 1px solid light-dark(#e2e8f0, #334155); padding-top: 10px; }
+  details { margin-top: 6px; border-top: 1px solid light-dark(#e2e8f0, #334155); padding-top: 10px; }
   summary {
     cursor: pointer; font-weight: 700; color: light-dark(#334155, #cbd5e1); list-style: none;
     display: flex; justify-content: space-between; align-items: center;
@@ -81,20 +81,44 @@
   .field { margin-bottom: 10px; }
   .field label { display: block; font-size: 12px; font-weight: 600; color: light-dark(#475569, #94a3b8); margin-bottom: 4px; }
   input[type=text], input[type=number], select {
-    width: 100%; box-sizing: border-box; padding: 7px 10px; font: inherit; color: inherit;
+    width: 100%; box-sizing: border-box; padding: 6px 9px; font: inherit; color: inherit;
     border: 1.5px solid light-dark(#e2e8f0, #334155); border-radius: 8px; background: light-dark(#f8fafc, #1e293b);
   }
   input:focus, select:focus { outline: none; border-color: light-dark(#2563eb, #3b82f6); background: light-dark(#fff, #0f172a); }
 
   .preview {
-    font: 12px ui-monospace, monospace; padding: 8px 10px; border-radius: 8px;
+    font: 12px ui-monospace, monospace; padding: 7px 10px; border-radius: 8px;
     background: light-dark(#f1f5f9, #020617); border: 1px dashed light-dark(#cbd5e1, #334155);
     overflow-wrap: anywhere;
   }
   .preview b { color: light-dark(#2563eb, #60a5fa); font-weight: 600; }
   .preview .ext { color: light-dark(#64748b, #94a3b8); }
 
-  footer { color: light-dark(#94a3b8, #64748b); font-size: 11px; text-align: right; margin-top: 10px; }
+  /* Fields in pairs: Folder + Format, Numbering + Digits, Name + Next number */
+  .row { display: flex; gap: 8px; }
+  .row .grow { flex: 1; min-width: 0; }
+  .row .digits { flex: 0 0 64px; }
+  .row .format { flex: 0 0 96px; }
+  .row .next { flex: 0 0 96px; }
+  .page-actions {
+    padding: 12px 16px 14px; background: light-dark(#f1f5f9, #020617);
+    border-top: 1px solid light-dark(#e2e8f0, #334155);
+  }
+  .page-actions .title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    color: light-dark(#64748b, #94a3b8); margin-bottom: 8px;
+  }
+  .bulk {
+    width: 100%; padding: 8px; cursor: pointer;
+    font: 600 13px system-ui, sans-serif; color: #fff;
+    background: light-dark(#2563eb, #1d4ed8); border: 0; border-radius: 10px;
+    transition: background .15s;
+  }
+  .bulk:hover:not(:disabled) { background: light-dark(#1d4ed8, #2563eb); }
+  .bulk:focus-visible { outline: 2px solid light-dark(#93c5fd, #60a5fa); outline-offset: 2px; }
+  .bulk:disabled { opacity: .4; cursor: default; }
+  .field small { display: block; color: light-dark(#64748b, #94a3b8); font-size: 11px; margin-top: 4px; }
+
 </style>
 </head>
 <body class="loading">
@@ -112,50 +136,80 @@
       <input type="checkbox" id="shortcutEnabled">
       <span><b>Download with <kbd id="keys">Alt+X</kbd></b></span>
     </label>
-    <label class="tile">
-      <input type="checkbox" id="forceRightClick">
-      <span>
-        <b>Enable default right-click</b>
-        <small>Only for pages that block or replace the right-click menu. Shift + right-click usually works too.</small>
-      </span>
-    </label>
-
-    <details open>
-      <summary>Saving options</summary>
+    <details id="otherOptions">
+      <summary>Other download options</summary>
       <div>
-        <div class="field">
-          <label for="folder">Folder inside Downloads</label>
-          <input type="text" id="folder" placeholder="E.g. Images/Web">
-        </div>
-        <div class="field">
-          <label for="numbering">Numbering</label>
-          <select id="numbering">
-            <option value="none">Off (original name)</option>
-            <option value="padded" id="paddedOption">00000, 00001, 00002</option>
-            <option value="plain">0, 1, 2</option>
-            <option value="name">name_0, name_1</option>
-          </select>
-        </div>
-        <div class="field" id="digitsRow">
-          <label for="digits">Digits</label>
-          <input type="number" id="digits" min="1" max="10" step="1" value="5">
-        </div>
-        <div class="field" id="nameRow">
-          <label for="baseName">Name</label>
-          <input type="text" id="baseName" placeholder="Empty = original name">
-        </div>
-        <div class="field" id="numberRow">
-          <label for="nextNumber">Next number (offset)</label>
-          <input type="number" id="nextNumber" min="0" step="1" value="0">
-        </div>
-        <div class="preview" id="previewRow">
-          <b id="preview"></b><span class="ext">.ext</span>
-        </div>
+        <label class="tile">
+          <input type="checkbox" id="dblclickEnabled">
+          <span>
+            <b>Download with double-click</b>
+            <small>Double-click an image to save it. Some sites also use double-click, e.g. to like a photo.</small>
+          </span>
+        </label>
+        <label class="tile">
+          <input type="checkbox" id="forceRightClick">
+          <span>
+            <b>Enable default right-click</b>
+            <small>Only for pages that block or replace the right-click menu. Shift + right-click usually works too.</small>
+          </span>
+        </label>
       </div>
     </details>
 
-    <footer>Saved automatically</footer>
+    <details id="savingOptions" open>
+      <summary>Saving options</summary>
+      <div>
+        <div class="row">
+          <div class="field grow">
+            <label for="folder">Folder in Downloads</label>
+            <input type="text" id="folder" placeholder="E.g. Images/Web">
+          </div>
+          <div class="field format">
+            <label for="format">Format</label>
+            <select id="format" title="GIFs stay GIF, so animations aren't lost.">
+              <option value="original">Original</option>
+              <option value="png">PNG</option>
+              <option value="jpg">JPG</option>
+              <option value="webp">WebP</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field grow">
+            <label for="numbering">Numbering</label>
+            <select id="numbering">
+              <option value="none">Off (original name)</option>
+              <option value="padded" id="paddedOption">000, 001, …</option>
+              <option value="plain">0, 1, 2</option>
+            </select>
+          </div>
+          <div class="field digits" id="digitsRow">
+            <label for="digits">Digits</label>
+            <input type="number" id="digits" min="1" max="10" step="1" value="3">
+          </div>
+        </div>
+        <div class="row" id="nameRow">
+          <div class="field grow">
+            <label for="baseName">Name (optional)</label>
+            <input type="text" id="baseName" placeholder="Empty = only the number">
+          </div>
+          <div class="field next" id="numberRow">
+            <label for="nextNumber">Next number</label>
+            <input type="number" id="nextNumber" min="0" step="1" value="0">
+          </div>
+        </div>
+        <div class="preview" id="previewRow">
+          <b id="preview"></b><span class="ext" id="previewExt">.ext</span>
+        </div>
+      </div>
+    </details>
   </main>
+
+  <!-- Bulk download: a separate action, not one of the single-image options -->
+  <section class="page-actions">
+    <div class="title">This page</div>
+    <button id="bulkButton" class="bulk">⬇ Download all images…</button>
+  </section>
   <script src="popup.js"></script>
 </body>
 </html>

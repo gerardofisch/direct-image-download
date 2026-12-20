@@ -1,48 +1,53 @@
 const $ = id => document.getElementById(id);
 const save = (key, value) => browser.storage.local.set({ [key]: value });
-const digits = () => Math.min(10, Math.max(1, parseInt($("digits").value, 10) || 5));
+const digits = () => Math.min(10, Math.max(1, parseInt($("digits").value, 10) || 3));
 const nextNumber = () => Math.max(0, parseInt($("nextNumber").value, 10) || 0);
 
 // Same cleanup as background.js, so the preview matches the real name
 const sanitize = s => s.replace(/[\\:*?"<>|]/g, "_").replace(/^[\s.]+|[\s.]+$/g, "");
 
-const SWITCHES = ["enabled", "shortcutEnabled", "forceRightClick"];
+const OPTIONS = ["shortcutEnabled", "dblclickEnabled", "forceRightClick"];
+const SWITCHES = ["enabled", ...OPTIONS];
 let config;
 
 // Main switch, banner, logo and greyed-out options
 function renderSwitches() {
   for (const id of SWITCHES) $(id).checked = config[id];
-  $("shortcutEnabled").disabled = $("forceRightClick").disabled = !config.enabled;
+  for (const id of OPTIONS) $(id).disabled = !config.enabled;
+  $("bulkButton").disabled = !config.enabled;
   document.body.classList.toggle("off", !config.enabled);
   $("logo").src = config.enabled ? "icon.svg" : "icon-off.svg";
   $("status").textContent = config.enabled ? "On" : "Off";
 }
 
-function previewName(format) {
-  const n = String(nextNumber());
-  if (format === "padded") return n.padStart(digits(), "0");
-  if (format === "plain") return n;
-  const base = sanitize($("baseName").value.replace(/\//g, "_")) || "original-name";
-  return base + "_" + n;
+// Same naming as background.js: name_00012, or just 00012 without a name
+function previewName(numbering) {
+  if (numbering === "none") return "original-name";
+  const n = numbering === "padded" ? String(nextNumber()).padStart(digits(), "0") : String(nextNumber());
+  const name = sanitize($("baseName").value.replace(/\//g, "_"));
+  return name ? name + "_" + n : n;
 }
 
 // Show only the fields that apply, and update the previews
 function refreshForm() {
-  const format = $("numbering").value;
-  $("digitsRow").hidden = format !== "padded";
-  $("nameRow").hidden = format !== "name";
-  $("numberRow").hidden = $("previewRow").hidden = format === "none";
+  const numbering = $("numbering").value, format = $("format").value;
+  $("digitsRow").hidden = numbering !== "padded";
+  $("nameRow").hidden = $("numberRow").hidden = numbering === "none";
+  $("previewRow").hidden = numbering === "none" && format === "original";
   const zeros = "0".repeat(digits() - 1);
-  $("paddedOption").textContent = [0, 1, 2].map(n => zeros + n).join(", ");
-  $("preview").textContent = previewName(format);
+  $("paddedOption").textContent = zeros + "0, " + zeros + "1, …";
+  $("preview").textContent = previewName(numbering);
+  $("previewExt").textContent = format === "original" ? ".ext" : "." + format;
 }
 
 browser.storage.local.get({
-  enabled: true, shortcutEnabled: false, forceRightClick: false, folder: "",
-  numbering: "none", digits: 5, baseName: "", nextNumber: 0
+  enabled: true, shortcutEnabled: false, dblclickEnabled: false, forceRightClick: false,
+  folder: "", format: "original", numbering: "none", digits: 3, baseName: "", nextNumber: 0
 }).then(c => {
+  // Before 1.1, "name_1" was its own numbering format (background.js updates it too)
+  if (c.numbering === "name") c.numbering = "plain";
   config = c;
-  for (const id of ["folder", "numbering", "digits", "baseName", "nextNumber"]) $(id).value = c[id];
+  for (const id of ["folder", "format", "numbering", "digits", "baseName", "nextNumber"]) $(id).value = c[id];
   renderSwitches();
   refreshForm();
   // Animations back on once the saved state is shown
@@ -56,8 +61,8 @@ browser.commands.getAll().then(([cmd]) => $("keys").textContent = cmd.shortcut |
 for (const id of SWITCHES) {
   $(id).addEventListener("change", e => {
     const changes = { [id]: e.target.checked };
-    // Turning it on with both options off: turn the shortcut on
-    if (id === "enabled" && e.target.checked && !config.shortcutEnabled && !config.forceRightClick) {
+    // Turning it on with every option off: turn the shortcut on
+    if (id === "enabled" && e.target.checked && !OPTIONS.some(o => config[o])) {
       changes.shortcutEnabled = true;
     }
     Object.assign(config, changes);
@@ -66,9 +71,16 @@ for (const id of SWITCHES) {
   });
 }
 
+$("bulkButton").addEventListener("click", () => {
+  browser.runtime.sendMessage({ type: "bulk" });
+  window.close();
+});
+
 $("folder").addEventListener("input", e => save("folder", e.target.value));
 $("baseName").addEventListener("input", e => { save("baseName", e.target.value); refreshForm(); });
-$("numbering").addEventListener("change", e => { save("numbering", e.target.value); refreshForm(); });
+for (const id of ["format", "numbering"]) {
+  $(id).addEventListener("change", e => { save(id, e.target.value); refreshForm(); });
+}
 $("digits").addEventListener("input", () => { save("digits", digits()); refreshForm(); });
 $("nextNumber").addEventListener("input", () => { save("nextNumber", nextNumber()); refreshForm(); });
 
